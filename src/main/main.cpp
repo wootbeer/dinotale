@@ -66,6 +66,8 @@ void dinotale_add_display_options(recomp::config::Config &config);
 void dinotale_add_frame_generation_options(recomp::config::Config &graphics);
 // cheats.cpp: Settings > Cheats and Settings > Hacks (GameShark codes).
 void dinotale_add_cheat_tabs();
+// about_tab.cpp: Settings > About (version, credits, licenses).
+void dinotale_add_about_tab(const std::string &version);
 void dinotale_update_display_options();
 
 // rom_archive.cpp: the game's ROM from a .zip or .7z, or nothing.
@@ -469,6 +471,7 @@ int main(int argc, char** argv) {
     recompui::config::create_sound_tab();
     dinotale_add_cheat_tabs();
     recompui::config::create_mods_tab();
+    dinotale_add_about_tab(version_string);
     recompui::config::finalize();
 
     // Settings and the ROM from the command line, now that the saved settings are loaded.

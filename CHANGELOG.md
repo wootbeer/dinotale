@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Settings > About: the version, credits and licenses, and a link to the
+  author's GitHub and the project page.
+
 ## 0.1.9
 
 - A Restart button in the menu's header, between Quit and Close (and a
