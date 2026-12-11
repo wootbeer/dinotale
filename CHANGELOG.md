@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.10
 
 - Custom Codes set from the command line (`--set custom_codes=...`) with a
   code that can't work no longer closes the game at start; the code is
