@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Custom Codes set from the command line (`--set custom_codes=...`) with a
+  code that can't work no longer closes the game at start; the code is
+  skipped and listed in the console.
 - Windows: with DS4Windows running (and HidHide not hiding the real
   controller), the game no longer risks closing on launch: SDL's own
   PlayStation controller driver is left off while DS4Windows runs. From Turok:

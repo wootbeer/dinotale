@@ -21,6 +21,7 @@
 #include <atomic>
 #include <cctype>
 #include <cstdint>
+#include <cstdio>
 #include <mutex>
 #include <string>
 #include <variant>
@@ -322,7 +323,16 @@ void dinotale_add_cheat_tabs() {
                 custom_codes = std::move(codes);
             }
             rebuild_active_codes();
-            if (!skipped.empty() && (context != recomp::config::OptionChangeContext::Load)) {
+            if (skipped.empty() || (context == recomp::config::OptionChangeContext::Load)) {
+                return;
+            }
+
+            for (const std::string &code : skipped) {
+                fprintf(stderr, "Custom Codes: can't use %s\n", code.c_str());
+            }
+
+            // Only from the menu: set from the command line (--set), there's no UI to show a prompt in yet.
+            if (recompui::is_any_context_shown()) {
                 std::string text = "These codes can't be used:";
                 for (const std::string &code : skipped) {
                     text += "<br/>" + code;

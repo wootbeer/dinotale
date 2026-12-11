@@ -6,6 +6,32 @@ stand; this file is for finding out why something is the way it is.
 
 # Log
 
+## Round 59: gap check before the next release
+
+- **Custom Codes from the command line closed the game.** `--set
+  custom_codes=...` with a code that changes the game's code opened the
+  "can't be used" prompt before the menus existed: "Fatal error in mod -
+  Attempted to open an invalid UI context". Skipped codes are now printed,
+  and the prompt only opens when a menu is showing. Checked: the same
+  command starts at the title screen and prints the skipped code.
+- **About tab** (new): checked in game. The two author buttons wrapped their
+  labels at 720p (the UI scales sizes with the window's height); they have a
+  minimum width now.
+- **Japanese text (issue #36):** the US ROM has it. Options > Language >
+  Japanese switches the menus and text, and the game saves it. The
+  "Language Modifier" GameShark code (803F10CF) written every frame changed
+  nothing. The European and Japanese ROMs are separate builds (their code
+  matches in 5-20% of each 64 KB block, shifted), so they would each need a
+  port of their own.
+- **Pop-up blades (issue #34), not fixed yet:** in the reporter's 60 fps clip
+  a patch of bricks around the blade's base is smeared in one frame of every
+  three (one per game frame; the game runs at 20 fps there). It's drawn with
+  a copy of the screen, which `rt64/0022` (Round 44) stretches across the
+  widened screen in Expand, moving and widening a patch meant for the blade's
+  base. Needs a look in Original aspect to see what the game itself draws;
+  not reached yet (Mecha Castle: stuck at the chained crusher).
+- PROGRESS.md brought up to date; Round 56 moved to its place in this log.
+
 ## Round 58: Restart button
 
 **Request:** the Restart button Sin and Punishment Recompiled has.
@@ -55,6 +81,49 @@ can't work. Custom Codes lists those when they're typed in.
 tests a button combination is the crash screen's (Fault_WaitButtonCombo), and
 pausing in 1-1 and entering the code changed nothing in the game's state.
 Purple Yoshi was cut before release. Infinite Health stands in for the first.
+
+## Round 56: Jungle Hut's blue blocks rock and bob (issue #28)
+
+**Report:** in Jungle Hut's treehouses (page 4) the row of blue blocks rocks back and forth,
+bobs, and seems to clip into its neighbours (the reporter's guess: a rotation
+or wobble timer running on the block actor).
+
+**Measured** on the reporter's 60 fps clip, frame by frame: with the camera
+still the blocks don't move at all, and their edges keep the same angle in
+every frame (no rotation). What changes while the camera moves is the spacing:
+neighbouring blocks move a whole N64 pixel at different times (gaps of 170,
+175, 170, 174 px at 1080p in one frame, 170, 175, 175, 173 in the next).
+
+**Cause:** the blocks are 64x32 images drawn in two 32-row strips with
+G_OBJRM_SHRINKSIZE, so `rt64/0021` puts them on whole pixels (Round 43). The
+treehouse draws everything zoomed out, so each block's scaled position has its
+own fraction of a pixel and each rounds at its own moment; vertically they
+rounded too while the wall behind moves in quarter pixels. At normal scale
+objects share the camera's fraction and round together, which is why it shows
+so much more here.
+
+**Fix** (`rt64/0026`): strip images drawn more than 5% away from their own
+size on both axes (the treehouse zoom) keep the edges the game gives them.
+Strips of one image share their edges exactly, so no seams (checked at 3x).
+Measured in the treehouse at 1280x720 while scrolling: before, the gap between
+two blocks jumped between 300 and 303 px and each moved in 3 px steps; after,
+they move smoothly and the gap stays within a pixel. 1-1's fence (scale 1.003),
+cardboard clouds (3%) and hills (unscaled) are below the threshold and
+unchanged; the other scaled strip images are menu and intro screens.
+
+## Open: Jungle Hut's blue blocks vanish at the 4:3 edge (issue #28)
+
+**From the reporter's first clip:** the rightmost block vanishes when its centre passes about x = 368 (320 + 48) in the
+320-wide view's coordinates, before the wider view's edge (~373).
+
+**Not yet found:** the check. Not the shared test (func_800591EC, already
+widened), nor func_80022448 (which tests -48 < x < 368, but only to smash the
+blocks on screen), nor the model draw functions' depth test (func_8005DCB4).
+With blocks on screen (Jungle Hut's first treehouse, page 4: right, up the ramp, through
+the page turn, up the short stairs) none of those candidates runs except
+func_800692D4 (0 <= x <= 320, 0 <= y <= 240), and that's for the spring Shy
+Guys, not the blocks. The draw cull (func_8005F700) sees dozens of actors around
+the blocks; which are the blocks, and what drops them, is still to find.
 
 ## Round 55: portable by default, and command-line options
 
@@ -192,49 +261,6 @@ layer's x 0 and the game has art there, so the cover blacked it out.
 **Fix:** cover only while the 320-wide view starts at or right of the layer's
 x 0, the level-start case the cover is for. (Expand still shows black in the
 extra strip left of a level's or area's start: no art there, issue #26.)
-
-## Round 56: 4-1's blue blocks rock and bob (issue #28)
-
-**Report:** in 4-1's treehouses the row of blue blocks rocks back and forth,
-bobs, and seems to clip into its neighbours (the reporter's guess: a rotation
-or wobble timer running on the block actor).
-
-**Measured** on the reporter's 60 fps clip, frame by frame: with the camera
-still the blocks don't move at all, and their edges keep the same angle in
-every frame (no rotation). What changes while the camera moves is the spacing:
-neighbouring blocks move a whole N64 pixel at different times (gaps of 170,
-175, 170, 174 px at 1080p in one frame, 170, 175, 175, 173 in the next).
-
-**Cause:** the blocks are 64x32 images drawn in two 32-row strips with
-G_OBJRM_SHRINKSIZE, so `rt64/0021` puts them on whole pixels (Round 43). The
-treehouse draws everything zoomed out, so each block's scaled position has its
-own fraction of a pixel and each rounds at its own moment; vertically they
-rounded too while the wall behind moves in quarter pixels. At normal scale
-objects share the camera's fraction and round together, which is why it shows
-so much more here.
-
-**Fix** (`rt64/0026`): strip images drawn more than 5% away from their own
-size on both axes (the treehouse zoom) keep the edges the game gives them.
-Strips of one image share their edges exactly, so no seams (checked at 3x).
-Measured in the treehouse at 1280x720 while scrolling: before, the gap between
-two blocks jumped between 300 and 303 px and each moved in 3 px steps; after,
-they move smoothly and the gap stays within a pixel. 1-1's fence (scale 1.003),
-cardboard clouds (3%) and hills (unscaled) are below the threshold and
-unchanged; the other scaled strip images are menu and intro screens.
-
-## Open: 4-1's blue blocks vanish at the 4:3 edge (issue #28)
-
-**From the reporter's first clip:** the rightmost block vanishes when its centre passes about x = 368 (320 + 48) in the
-320-wide view's coordinates, before the wider view's edge (~373).
-
-**Not yet found:** the check. Not the shared test (func_800591EC, already
-widened), nor func_80022448 (which tests -48 < x < 368, but only to smash the
-blocks on screen), nor the model draw functions' depth test (func_8005DCB4).
-With blocks on screen (4-1's first treehouse: right, up the ramp, through
-the page turn, up the short stairs) none of those candidates runs except
-func_800692D4 (0 <= x <= 320, 0 <= y <= 240), and that's for the spring Shy
-Guys, not the blocks. The draw cull (func_8005F700) sees dozens of actors around
-the blocks; which are the blocks, and what drops them, is still to find.
 
 ## Round 49: stilts still missing in the left strip (issue #19)
 

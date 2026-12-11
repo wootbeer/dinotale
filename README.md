@@ -19,6 +19,10 @@ included:** you need your own copy of the game.
 - Keyboard and controller support with remappable controls.
 - Saves and sound.
 - Cheats and GameShark codes, in the settings.
+- English or Japanese text: the game's own Options > Language.
+- Lossless Scaling frame generation (with your own copy of Lossless.dll).
+- Portable by default, command-line options, and a Restart button in the
+  menu.
 
 ## Download and play
 

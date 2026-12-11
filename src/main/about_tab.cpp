@@ -54,8 +54,11 @@ namespace {
         return label;
     }
 
-    void link_button(ContextId context, Element *parent, const std::string &label, const std::string &url) {
+    void link_button(ContextId context, Element *parent, const std::string &label, const std::string &url, float min_width = 0.0f) {
         Button *button = context.create_element<Button>(parent, label, ButtonStyle::Secondary, ButtonSize::Small);
+        if (min_width > 0.0f) {
+            button->set_min_width(min_width);
+        }
         button->add_pressed_callback([url] {
             SDL_OpenURL(url.c_str());
         });
@@ -84,8 +87,8 @@ namespace {
 
         Element *author = row(context, column);
         text(context, author, "By wootbeer", theme::Typography::LabelLG);
-        link_button(context, author, "wootbeer on GitHub", author_url);
-        link_button(context, author, "Project page and issues", project_url);
+        link_button(context, author, "wootbeer on GitHub", author_url, 330.0f);
+        link_button(context, author, "Project page and issues", project_url, 400.0f);
 
         text(context, column, "Credits", theme::Typography::Header3);
         for (const Credit &credit : credits) {

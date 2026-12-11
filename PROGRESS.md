@@ -48,12 +48,31 @@ and leave the game's own behaviour, look and balance alone.
 - [x] Expand: vertical scrolling streams full-width rows (round 28)
 - [x] Message box frame no longer stretches to the window mid-animation (round 29)
 
+- [x] Expand: screen-copy effects (4-2's reflection, 2-3's goo, the page
+      turn) span the widened screen (round 44)
+- [x] Background streaming fixes in Expand: teleports, the left strip at a
+      level's start, page turns (rounds 45, 50)
+- [x] Sprite placement: strip images on whole pixels, scaled ones exact
+      (Jungle Hut's blocks), chalkboards, stilts (rounds 43, 47-49, 56)
+- [x] Texture Filtering: Sharp (round 51)
+
+## Features
+
+- [x] Windows and Linux releases (0.1.0 onwards)
+- [x] Lossless Scaling frame generation (rounds 52-53)
+- [x] Portable by default, command-line options (round 55)
+- [x] Cheats and Hacks (GameShark codes) tabs (round 57)
+- [x] Restart button, About tab (round 58, 59)
+
 ## Next
 
-- [ ] Play through later pages and the boss fights in every aspect mode
-- [ ] Windows release build
-- [ ] Smoother motion: the Display refresh rate interpolates 3D only, and
-      this game is almost all 2D sprites and backgrounds
+- [ ] Pop-up blades' screen-copy patch in Expand (issue #34, round 59)
+- [ ] Blocks vanishing before the right edge in Expand (issue #28)
+- [ ] Select Yoshi screen at 16:9, and its exit jump (issue #32)
+- [ ] Left black strip at a level's start, HUD border dots (issues #26, #31)
+- [ ] Castle cutscene and continue screen at 16:9 (issue #33)
+- [ ] Sprites against scrolling backgrounds, a fraction of a pixel apart
+      (issue #16)
 
 ## Where things are
 
@@ -69,5 +88,5 @@ and leave the game's own behaviour, look and balance alone.
 | `CMakePresets.json` | Build configurations for Visual Studio and Linux |
 | `tools/normalize_rom.py` | Converts `.n64`/`.v64` dumps to `.z64` |
 | `aspMain.us.toml` | RSPRecomp config for the audio microcode |
-| `src/main/` | Frontend: window, audio, input, config, crash reporting |
+| `src/main/` | Frontend: window, audio, input, config, crash reporting, cheats (`cheats.cpp`), restart, About tab, command line |
 | `src/game/` | Game-specific runtime pieces |
