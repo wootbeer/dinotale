@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Windows: with DS4Windows running (and HidHide not hiding the real
+  controller), the game no longer risks closing on launch: SDL's own
+  PlayStation controller driver is left off while DS4Windows runs. From Turok:
+  Rage Wars Recompiled.
 - Settings > About: the version, credits and licenses, and a link to the
   author's GitHub and the project page.
 
