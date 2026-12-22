@@ -64,6 +64,8 @@ void register_dinotale_overlays();
 
 // display_options.cpp: Settings > Graphics > Screen Filter, Texture Filtering, Hybrid Dimming.
 void dinotale_add_display_options(recomp::config::Config &config);
+// src/game/smooth_camera.cpp: Settings > Graphics > Smooth Camera.
+void dinotale_add_smooth_camera_option(recomp::config::Config &graphics);
 // frame_generation_config.cpp: Settings > Graphics > Frame Generation (Lossless Scaling).
 void dinotale_add_frame_generation_options(recomp::config::Config &graphics);
 // cheats.cpp: Settings > Cheats and Settings > Hacks (GameShark codes).
@@ -497,6 +499,7 @@ int main(int argc, char** argv) {
     recompui::config::create_general_tab(general_tab_options);
     recomp::config::Config &graphics_tab = recompui::config::create_graphics_tab();
     dinotale_add_display_options(graphics_tab);
+    dinotale_add_smooth_camera_option(graphics_tab);
     dinotale_add_frame_generation_options(graphics_tab);
     recompui::config::create_controls_tab();
     recompui::config::create_sound_tab();

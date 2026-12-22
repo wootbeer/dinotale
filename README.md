@@ -16,6 +16,8 @@ included:** you need your own copy of the game.
   shows more of each level, up to 16:9.
 - HUD at the edges of the window in widescreen, or kept in its original place.
 - Screen filters: CRT, scanlines, LCD, and the xBR, xBRZ and HQ2x upscalers.
+- Smooth Camera: the backgrounds glide instead of wiggling as Yoshi starts
+  and stops (can be turned off for the original movement).
 - Keyboard and controller support with remappable controls.
 - Saves and sound.
 - Cheats and GameShark codes, in the settings.

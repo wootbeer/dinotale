@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Settings > Graphics > Smooth Camera (on by default): the picture follows
+  the camera eased over two frames, so the backgrounds glide instead of
+  wiggling when Yoshi starts walking or stops. The game's own camera logic
+  is unchanged. The same fix as Mega Man DOS Duo's.
+
 ## 0.1.10
 
 - Custom Codes set from the command line (`--set custom_codes=...`) with a

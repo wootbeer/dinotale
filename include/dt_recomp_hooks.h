@@ -39,4 +39,8 @@ int32_t dinotale_screen_right_test(int32_t value);
 int32_t dinotale_actor_screen_x(int32_t x);
 void dinotale_bg_view_freed(uint8_t* rdram, uint32_t layer);
 
+// src/game/smooth_camera.cpp
+void dinotale_camera_restore(uint8_t* rdram);
+void dinotale_camera_ease(uint8_t* rdram);
+
 #endif // DT_RECOMP_HOOKS_H

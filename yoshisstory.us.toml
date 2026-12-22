@@ -279,3 +279,19 @@ text = "ctx->r4 = (gpr)dinotale_actor_screen_x((int32_t)ctx->r4);"
 func = "func_805175E4"
 before_vram = 0x80517630
 text = "ctx->r2 = (gpr)dinotale_actor_screen_x((int32_t)ctx->r2);"
+
+# Smooth Camera (src/game/smooth_camera.cpp): a level's frame (func_80068D94)
+# updates the objects, then the camera (func_8005A894), then what follows the
+# camera (func_8005A484: the background layers), then draws. The eased camera
+# goes in right after the camera's update (0x80068DE8, also reached when the
+# update is skipped), and the game's own values come back at the start of the
+# next frame.
+[[patches.hook]]
+func = "func_80068D94"
+before_vram = 0x80068D94
+text = "dinotale_camera_restore(rdram);"
+
+[[patches.hook]]
+func = "func_80068D94"
+before_vram = 0x80068DE8
+text = "dinotale_camera_ease(rdram);"

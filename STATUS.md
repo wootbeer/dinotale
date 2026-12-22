@@ -6,6 +6,46 @@ stand; this file is for finding out why something is the way it is.
 
 # Log
 
+## Round 60: Smooth Camera (background wiggle on starting and stopping)
+
+**Report:** the backgrounds still wiggle after Yoshi stops (#16 family). Mega
+Man DOS Duo had a similar wiggle, fixed by easing its camera.
+
+**Measured** in 1-1 (camera logged every frame): starting to walk, the
+camera alternates short and long steps (0.31, 0.16, 0.48, 0.18, 0.52, 0.20
+px); coming to a stop it slows unevenly and then halts at once (2.80, then
+0). Steady walking is even. The game's own camera, so the N64 does it too;
+at high resolution it shows.
+
+**The camera** is the object at `*(D_800F7EA0 + 0x478)` (0x800F831C in
+levels): its view at +0x00 to +0x44 (left/top, corners, centre), the
+previous frame's view at +0x48 to +0x80 (`func_8005A824` copies it before
+each update), its position at +0x84 and its step at +0xAC. A level's frame
+(`func_80068D94`) updates the objects, the camera (`func_8005A894`, which
+calls `func_8002ABD0`: position += step, copied to +0x00), what follows the
+camera (`func_8005A484`), then the background layers and the drawing. The
+background layers don't read the camera's position: each layer object
+(`func_8006E444`) passes the camera's step to `func_800504D0`, which moves
+the layer's view (`func_8004F44C`); `func_8005EC98` copies that into the
+draw.
+
+**Fix** (`src/game/smooth_camera.cpp`, two hooks in `func_80068D94`): right
+after the camera's update (0x80068DE8, also reached when the update is
+skipped) the view, the previous view, the position and the step are moved to
+the mean of the camera's last two positions (the previous view by the shift
+it was drawn with, the step by the change in the shift); at the start of the
+next frame the game's own values go back, so its camera logic and the
+objects' updates never see the eased camera. A move over 48 px in a frame
+(teleport, new area) isn't eased. Settings > Graphics > Smooth Camera, on by
+default.
+
+**Checked** (1-1, logged every frame): starting off the real camera steps
+2.42, 2.27, 2.59, 2.45, 2.77, 2.63 and the eased one 2.26, 2.35, 2.43, 2.52,
+2.61, 2.70; stopping, 2.80 then 0 becomes 2.80, 1.40, 0. The near
+background layer moves exactly with the eased view (ratio 1.000 every frame
+through starts and stops), the far one at its parallax (0.622). Minutes of
+walking, jumping and turning: no problems.
+
 ## Round 59: gap check before the next release
 
 - **Custom Codes from the command line closed the game.** `--set
