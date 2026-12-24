@@ -35,6 +35,7 @@
 #include "recompui/recompui.h"
 #include "recompui/program_config.h"
 #include "recompui/renderer.h"
+#include "librecomp/mods.hpp"
 #include "recompui/config.h"
 #include "dinotale_restart.h"
 #include "dinotale_command_line.h"
@@ -158,6 +159,31 @@ static void avoid_ds4windows_conflict() {
         fprintf(stderr, "DS4Windows is running: SDL's PlayStation controller driver is off.\n");
     }
 #endif
+}
+
+// RT64 texture packs (.rtz): a zip with an rt64.json and its textures. The
+// frontend loads and applies them, but the format has to be registered with
+// the mod loader, or it skips the files ("Skipping non-mod") although the
+// Mods tab's installer accepts them. A pack needs no mod.json. Can be turned
+// on and off while the game runs. Call before recomp::start.
+static void register_texture_pack_type() {
+    const recomp::mods::ModContentType type{
+        .content_filename = "rt64.json",
+        .allow_runtime_toggle = true,
+        .on_enabled = [](recomp::mods::ModContext& context, const recomp::mods::ModHandle& mod) {
+            recompui::renderer::enable_texture_pack(context, mod);
+        },
+        .on_disabled = [](recomp::mods::ModContext&, const recomp::mods::ModHandle& mod) {
+            recompui::renderer::disable_texture_pack(mod);
+        },
+        .on_reordered = [](recomp::mods::ModContext&) {
+            recompui::renderer::trigger_texture_pack_update();
+        },
+    };
+    const recomp::mods::ModContentTypeId id = recomp::mods::register_mod_content_type(type);
+    if (!recomp::mods::register_mod_container_type("rtz", { id }, false)) {
+        fprintf(stderr, "Couldn't register the .rtz texture pack format.\n");
+    }
 }
 
 static ultramodern::gfx_callbacks_t::gfx_data_t create_gfx() {
@@ -566,6 +592,7 @@ int main(int argc, char** argv) {
     // register_launcher_init_callback call here.
 
     dinotale::restart::install(argc, argv);
+    register_texture_pack_type();
 
     recomp::start({
         .argc = int(runtime_argv.size()),

@@ -104,6 +104,13 @@ it runs on the Vulkan graphics API, which it switches to. Multiplier sets 2x,
 3x or 4x the game's frame rate; Performance mode is lighter on the GPU. It
 adds about one game frame of input delay. Windows and Linux.
 
+## Texture packs
+
+RT64 texture packs (`.rtz`) go in the `mods` folder, or install them from the
+Mods tab with **Install Mods** before starting the game. The Mods tab turns
+them on and off, also while playing. Where two packs change the same texture,
+the higher one in the list is used; drag them to change the order.
+
 ## Cheats and GameShark codes
 
 **Settings > Cheats** has the game's secrets without earning them, and a few

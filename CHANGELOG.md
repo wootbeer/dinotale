@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- RT64 texture packs (`.rtz`) load now. The Mods tab could install them, but
+  the game then skipped them. They can be turned on, off and reordered
+  while playing; where two packs change the same texture, the higher one in
+  the list is used.
+- Texture packs and mods with names in other alphabets: on Windows a name
+  the system's language can't show could stop the game from starting.
 - Settings > Graphics > Smooth Camera (on by default): the picture follows
   the camera eased over two frames, so the backgrounds glide instead of
   wiggling when Yoshi starts walking or stops. The game's own camera logic

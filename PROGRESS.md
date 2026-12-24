@@ -63,6 +63,8 @@ and leave the game's own behaviour, look and balance alone.
 - [x] Portable by default, command-line options (round 55)
 - [x] Cheats and Hacks (GameShark codes) tabs (round 57)
 - [x] Restart button, About tab (round 58, 59)
+- [x] Smooth Camera (round 60)
+- [x] RT64 texture packs, `.rtz` (round 61)
 
 ## Next
 

@@ -6,6 +6,33 @@ stand; this file is for finding out why something is the way it is.
 
 # Log
 
+## Round 61: RT64 texture packs (.rtz) load
+
+**From** Sin and Punishment Recompiled (its commit 086ed83). recompui can load
+`.rtz` packs, but each project has to register the format with librecomp's
+mod loader, and DinoTale never did: a pack in `mods` gave "Skipping non-mod
+red_pack.rtz" and never showed up, although the Mods tab's installer accepts
+it.
+
+**Fix:** `register_texture_pack_type` in `src/main/main.cpp`, before
+`recomp::start`: the `rt64.json` content type (turned on and off at runtime)
+and the `rtz` container, which needs no `mod.json`. A pack without one takes
+its ID from its file name, which `string()` can't convert on Windows for
+characters outside the system's code page (it throws):
+`N64ModernRuntime/0004` uses UTF-8 there and for the settings file's name.
+
+**Checked** (Linux, title screen, whose picture is 228 strips of 328x6; packs
+of flat colours for some of them): listed in the Mods tab and drawn; off and
+on again while running; of two packs with the same textures the higher one
+is drawn, also after dragging them into the other order and after a restart;
+a pack with a Japanese file name loads, and one with a Japanese ID saves its
+settings. An ordinary `.nrm` code mod still loads and runs.
+
+**Not checked:** Windows (the file name fix is for Windows; Linux never had
+the problem), the installer's file dialog, a real texture pack. Japanese
+names show as boxes in the Mods tab: the menu font has no such letters.
+Mods can't import `recomp_printf`: DinoTale doesn't export it (unchanged).
+
 ## Round 60: Smooth Camera (background wiggle on starting and stopping)
 
 **Report:** the backgrounds still wiggle after Yoshi stops (#16 family). Mega
