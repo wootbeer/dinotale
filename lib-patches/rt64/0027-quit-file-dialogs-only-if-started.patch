@@ -1,0 +1,28 @@
+diff --git a/src/gui/rt64_file_dialog.cpp b/src/gui/rt64_file_dialog.cpp
+--- a/src/gui/rt64_file_dialog.cpp
++++ b/src/gui/rt64_file_dialog.cpp
+@@ -9,16 +9,22 @@
+ #include <nfd.h>
+ 
+ namespace RT64 {
++    static bool nfdStarted = false;
++
+     // FileDialog
+ 
+     std::atomic<bool> FileDialog::isOpen = false;
+ 
+     void FileDialog::initialize() {
+-        NFD_Init();
++        // It fails on Linux without a session bus, and NFD_Quit() then aborts.
++        nfdStarted = (NFD_Init() == NFD_OKAY);
+     }
+ 
+     void FileDialog::finish() {
+-        NFD_Quit();
++        if (nfdStarted) {
++            NFD_Quit();
++            nfdStarted = false;
++        }
+     }
+ 
+     static std::vector<nfdnfilteritem_t> convertFilters(const std::vector<FileFilter> &filters) {

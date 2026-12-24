@@ -6,6 +6,34 @@ stand; this file is for finding out why something is the way it is.
 
 # Log
 
+## Round 62: the mod installer stays in the mods folder
+
+**Security, from** Millian Hero's `RecompFrontend/0033`. Install Mods with a
+`.zip` joined each entry's full name to the mods folder
+(`start_package_mod_installation`, `ui_mod_installer.cpp`), so an entry named
+`../../x.so`, or with a full path, was written outside it, as soon as the zip
+was picked. **Confirmed** with a small program linked to the game's own
+installer code: one zip wrote two files two folders up and one to a full path
+of its choice.
+
+**Fix** (`RecompFrontend/0007`): only the part of the name after the last
+`/`, `\\` or `:` is used; empty names (folders) and names starting with `._`
+(macOS's extra files) are skipped; a second file with the same name is
+refused and reported, upper and lower case counting as the same, as on
+Windows. Zips with their mods in a folder, which failed ("Unable to write to
+mod directory"), install now.
+
+**File dialogs** (`rt64/0027`, Millian Hero's `rt64/0034`, and `main.cpp`):
+`NFD_Quit()` only after `NFD_Init()` succeeded. With the D-Bus dialogs it
+aborts otherwise; DinoTale's Linux build uses the GTK ones, whose
+`NFD_Quit()` does nothing, so it wasn't affected.
+
+**Checked** (Linux): the same zips, with `../`, a full path, `..\\` and `C:`
+names, install and cancel: nothing outside the mods folder, nothing left
+after a cancel. A zip with folders, a library and a Japanese name; one with
+repeated names (the first is kept). The game starts and quits normally
+without a session bus. **Not checked:** Windows, the file dialog itself.
+
 ## Round 61: RT64 texture packs (.rtz) load
 
 **From** Sin and Punishment Recompiled (its commit 086ed83). recompui can load

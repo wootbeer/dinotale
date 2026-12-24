@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Security: installing a mod from a `.zip` could write files outside the
+  `mods` folder, if the zip was made to do that. Only the files' names are
+  used now, never the folders in the zip.
+- Mods inside a folder in a `.zip` can be installed.
 - RT64 texture packs (`.rtz`) load now. The Mods tab could install them, but
   the game then skipped them. They can be turned on, off and reordered
   while playing; where two packs change the same texture, the higher one in

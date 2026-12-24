@@ -485,7 +485,7 @@ int main(int argc, char** argv) {
 
     register_dinotale_overlays();
 
-    NFD_Init();
+    const bool file_dialogs_started = (NFD_Init() == NFD_OKAY);
 
     recompui::programconfig::set_program_name(program_name);
     recompui::programconfig::set_program_id(program_id);
@@ -610,7 +610,9 @@ int main(int argc, char** argv) {
         .message_queue_control = {}, // the runtime's defaults
     });
 
-    NFD_Quit();
+    if (file_dialogs_started) {
+        NFD_Quit();
+    }
 
     // The game's threads are never joined by the runtime and may still be
     // blocked on (or spinning over) runtime state when recomp::start
