@@ -6,6 +6,30 @@ stand; this file is for finding out why something is the way it is.
 
 # Log
 
+## Round 63: debug builds crash right after Start Game
+
+**Report:** on Windows, an Abort/Retry/Ignore box right after Start Game, no
+crash_log.txt and no Windows crash record; the output ends at the first
+"[RSP] task type 2" line.
+
+**Reproduced** on Linux with a build without `NDEBUG` (checks on), at the
+same point: RT64's debug log (`RT64_LOG_PRINTF`, compiled out with `NDEBUG`)
+writes to `GlobalLogFile`, which is only opened when RT64 has a data folder.
+`RecompFrontend/0003` turned that folder off, so the first write, at the
+first finished frame (`GBI_RDP::fullSync`), went to a null file. The debug
+C runtime on Windows answers that with that box. Builds with `NDEBUG`,
+releases included, have no such log.
+
+**Fix** (`rt64/0028`): nothing is logged when the log isn't open.
+
+**Checked:** the build with checks on starts, shows the title and plays 1-1,
+with no other check failing. **Not confirmed:** that the report was this; the
+box's text wasn't noted, and the Windows Release preset sets `NDEBUG`.
+
+To build with checks on: `cmake -B <folder> -DCMAKE_BUILD_TYPE=Release
+-DCMAKE_C_FLAGS_RELEASE=-O1 -DCMAKE_CXX_FLAGS_RELEASE=-O1` and the compilers
+from BUILDING.md.
+
 ## Round 62: the mod installer stays in the mods folder
 
 **Security, from** Millian Hero's `RecompFrontend/0033`. Install Mods with a

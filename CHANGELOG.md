@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Debug builds (not the released ones) crashed right after Start Game, on
+  Windows with an Abort/Retry/Ignore box.
 - Security: installing a mod from a `.zip` could write files outside the
   `mods` folder, if the zip was made to do that. Only the files' names are
   used now, never the folders in the zip.
