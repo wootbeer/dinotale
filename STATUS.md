@@ -6,6 +6,36 @@ stand; this file is for finding out why something is the way it is.
 
 # Log
 
+## Round 65: the background wiggle's cause: 2D drawn on the N64's pixels (issue #16)
+
+**Report:** 1-1 still wiggles, with Framerate on Display or Original and with
+Smooth Camera on or off.
+
+**Measured** on a 1440p recording of the picture (not the game's commands):
+colour changes in the backgrounds fall on every 6th screen pixel, one N64
+pixel, while Yoshi (3D) is drawn at full resolution. RT64's
+`upscale2D = ScaledOnly` default samples rectangles drawn at exactly their
+own size once per N64 pixel. As a layer slides by a fraction of a pixel its
+inside blends smoothly, but a cut-out edge can only jump a whole N64 pixel.
+That's why the hills were calm only with backgrounds on whole texels (Round
+43), at every framerate.
+
+**Fix** (`rt64/0030`): `upscale2D = All`. That alone showed a seam every 5
+rows, at the joins of the background strips: filtering blends with the next
+row, which the game loads, but RT64 sized the strips' textures without it.
+The size now includes the next row and column when filtering is on.
+
+**Checked**, 1-1 at 1440p:
+
+| | Before | After |
+|---|---|---|
+| hill's edge against its own surface, largest slip (N64 pixels) | 0.96 | 0.14 |
+| flicker of the ground layer, lined up frame by frame (90th percentile) | 13.6 | 0.5 |
+
+No seams in 1-1, the title, menus, story book or pause box; Expand and Sharp
+filtering look right. Not checked: other levels, D3D12, and the fence in the
+final build (steadier with `All` alone: 13.8 to 2.1).
+
 ## Round 64: the fence slides against the ground (background wiggle)
 
 **Report:** with Smooth Camera, 1-1's white fence still wiggles as it settles,

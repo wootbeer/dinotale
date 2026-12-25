@@ -1,0 +1,50 @@
+diff --git a/src/common/rt64_user_configuration.cpp b/src/common/rt64_user_configuration.cpp
+--- a/src/common/rt64_user_configuration.cpp
++++ b/src/common/rt64_user_configuration.cpp
+@@ -75,7 +75,9 @@
+         aspectTarget = 16.0f / 9.0f;
+         extAspectRatio = AspectRatio::Original;
+         extAspectTarget = 16.0f / 9.0f;
+-        upscale2D = Upscale2D::ScaledOnly;
++        // DinoTale: images drawn at their own size too (backgrounds, most sprites). On the N64's pixels their insides
++        // blended smoothly as they moved, but their cut-out edges could only jump a whole N64 pixel, so they wiggled.
++        upscale2D = Upscale2D::All;
+         threePointFiltering = true;
+         refreshRate = RefreshRate::Original;
+         refreshRateTarget = 60;
+diff --git a/src/hle/rt64_draw_call.h b/src/hle/rt64_draw_call.h
+--- a/src/hle/rt64_draw_call.h
++++ b/src/hle/rt64_draw_call.h
+@@ -140,6 +140,7 @@
+         uint64_t tmemHashOrID;
+         uint16_t sampleWidth;
+         uint16_t sampleHeight;
++        bool filtered; // DinoTale: drawn with texture filtering
+         uint16_t lineWidth;
+         uint32_t tlut;
+         interop::int2 minTexcoord;
+diff --git a/src/hle/rt64_state.cpp b/src/hle/rt64_state.cpp
+--- a/src/hle/rt64_state.cpp
++++ b/src/hle/rt64_state.cpp
+@@ -272,6 +272,7 @@
+                     dstCallTile.reinterpretSiz = 0;
+                     dstCallTile.reinterpretFmt = 0;
+                     dstCallTile.tlut = rdp->otherMode.textLUT();
++                    dstCallTile.filtered = (rdp->otherMode.textFilt() != G_TF_POINT) && (rdp->otherMode.cycleType() != G_CYC_COPY);
+                     dstCallTile.minTexcoord = { INT_MAX, INT_MAX };
+                     dstCallTile.maxTexcoord = { INT_MIN, INT_MIN };
+ 
+@@ -941,6 +942,13 @@
+                 // correctness of the texcoord determination can be guaranteed to not cause issues elsewhere.
+                 const bool bigTextureCheck = (callTile.sampleWidth > 0x1000) || (callTile.sampleHeight > 0x1000);
+                 if (bigTextureCheck) {
++                    // DinoTale: filtering blends with the next column and row, so they're part of the texture too. Without
++                    // them each strip of a background had a seam at its bottom at high resolution. The game loads them.
++                    if (callTile.filtered) {
++                        maxTexcoord.x++;
++                        maxTexcoord.y++;
++                    }
++
+                     callTile.sampleWidth = maxTexcoord.x;
+                     callTile.sampleHeight = maxTexcoord.y;
+                     callTile.rawTMEM = TMEMHasher::requiresRawTMEM(callTile.loadTile, maxTexcoord.x, maxTexcoord.y, callTile.tlut);

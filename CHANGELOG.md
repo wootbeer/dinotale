@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The background wiggle (issue #16): backgrounds and sprites are drawn at
+  full resolution, not on the N64's 320x240 pixels, so the cut-out edges of
+  hills, trees and the fence no longer jump about as the camera moves and
+  settles. They look less blocky too.
 - Debug builds (not the released ones) crashed right after Start Game, on
   Windows with an Abort/Retry/Ignore box.
 - Security: installing a mod from a `.zip` could write files outside the
