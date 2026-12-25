@@ -35,6 +35,17 @@ steps 1.25, 1.00, 1.25... where the ground alone moved evenly before. If that
 shows, the next step is to give sprites the camera's remaining fraction in
 RT64, which needs telling the world's sprites from the HUD's.
 
+**Still reported after this:** some wiggle in 1-1. Measured since, on the
+displayed picture (screen recording, feature tracking) instead of the game's
+commands: each background layer moves as one solid piece (95% of points within
+0.05 to 0.13 pixel), so resampling isn't it. The game runs at 30 frames a
+second there, and with Framerate on Display or Manual RT64 draws in-between
+frames in which only 3D objects move (Yoshi, the fruit bubbles); backgrounds
+and sprites (rectangles) wait for the next game frame. So the scenery steps
+against Yoshi by a part of each camera step. Not confirmed as what's seen: to
+compare with Framerate on Original. If it is, backgrounds and sprites need
+in-between positions in RT64 too.
+
 ## Round 63: debug builds crash right after Start Game
 
 **Report:** on Windows, an Abort/Retry/Ignore box right after Start Game, no
