@@ -7,6 +7,13 @@ if (APPLE)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum OS X deployment version")
 endif()
 
+# Release unless told otherwise. When the compiler's path changes (a Visual
+# Studio update), CMake empties its cache and configures again without the
+# preset's settings, and on Windows the build type would then be Debug.
+if (NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Build type")
+endif()
+
 project(DinoTale LANGUAGES C CXX)
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_CXX_STANDARD 20)

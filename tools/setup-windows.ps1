@@ -161,6 +161,12 @@ if ($LASTEXITCODE -ne 0) { throw "N64Recomp failed." }
 Step "DinoTale"
 cmake --preset windows-release
 if ($LASTEXITCODE -ne 0) { throw "Configuring DinoTale failed." }
+# CMake can drop the preset's settings when the compiler has moved (CMakeLists.txt): never build, or package,
+# anything but Release here.
+$buildType = Select-String -Path "build\windows-release\CMakeCache.txt" -Pattern '^CMAKE_BUILD_TYPE:[^=]*=(.*)$'
+if (-not $buildType -or $buildType.Matches[0].Groups[1].Value -ne "Release") {
+    throw "build\windows-release isn't a Release build. Delete the build\windows-release folder and run this again."
+}
 if (-not $NoBuild) {
     cmake --build --preset windows-release
     if ($LASTEXITCODE -ne 0) { throw "Building DinoTale failed." }

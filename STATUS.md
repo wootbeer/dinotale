@@ -23,8 +23,17 @@ releases included, have no such log.
 **Fix** (`rt64/0028`): nothing is logged when the log isn't open.
 
 **Checked:** the build with checks on starts, shows the title and plays 1-1,
-with no other check failing. **Not confirmed:** that the report was this; the
-box's text wasn't noted, and the Windows Release preset sets `NDEBUG`.
+with no other check failing.
+
+**Why a debug build:** the reporter's `build\windows-release` was configured
+as Debug. When the compiler's path changes (a Visual Studio update or another
+install), CMake empties its cache and configures again without the preset's
+settings; the build type then falls back to CMake's default, Debug on
+Windows. Reproduced on Linux with that default set to Debug. `CMakeLists.txt`
+now falls back to Release, and `tools/setup-windows.ps1` (which
+`package-windows.ps1` builds with) stops if the folder isn't a Release build
+(not run: no PowerShell here). All published Windows zips, 0.1.0 to 0.1.10,
+use the normal C runtime, so none was a debug build.
 
 To build with checks on: `cmake -B <folder> -DCMAKE_BUILD_TYPE=Release
 -DCMAKE_C_FLAGS_RELEASE=-O1 -DCMAKE_CXX_FLAGS_RELEASE=-O1` and the compilers
