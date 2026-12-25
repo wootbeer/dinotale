@@ -18,6 +18,8 @@
   the camera eased over two frames, so the backgrounds glide instead of
   wiggling when Yoshi starts walking or stops. The game's own camera logic
   is unchanged. The same fix as Mega Man DOS Duo's.
+- 1-1's white fence no longer slides against the ground as the camera moves
+  and settles, and other sprites keep in step with the ground too.
 
 ## 0.1.10
 

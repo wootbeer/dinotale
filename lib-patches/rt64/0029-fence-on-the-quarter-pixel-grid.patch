@@ -1,0 +1,26 @@
+diff --git a/src/gbi/rt64_gbi_s2dex.cpp b/src/gbi/rt64_gbi_s2dex.cpp
+--- a/src/gbi/rt64_gbi_s2dex.cpp
++++ b/src/gbi/rt64_gbi_s2dex.cpp
+@@ -775,11 +775,18 @@
+                 // Strips of one image still share their edges exactly. Only clearly scaled images: the fence (scale
+                 // 1.003) and the cardboard clouds (3%) keep the rounding that calmed them.
+                 const bool zoomed = (std::fabs(stepS - 1.0f) > 0.05f) && (std::fabs(stepT - 1.0f) > 0.05f);
+-                const float qx0 = zoomed ? x0 : std::round(x0);
+-                const float qx1 = zoomed ? x1 : (qx0 + std::round(x1 - x0));
++                //
++                // Scenery drawn at its own size (within 1%: the fence) stands on the game's own quarter-pixel grid, like
++                // the other sprites, with its width kept. On whole pixels it was up to 0.9 pixels off the ground it
++                // stands on, by a different amount each frame, as the camera came to rest.
++                const bool ownSize = (std::fabs(stepS - 1.0f) < 0.01f) && (std::fabs(stepT - 1.0f) < 0.01f);
++                const float grid = ownSize ? 4.0f : 1.0f;
++                const auto onGrid = [grid](float v) { return std::round(v * grid) / grid; };
++                const float qx0 = zoomed ? x0 : onGrid(x0);
++                const float qx1 = zoomed ? x1 : (qx0 + onGrid(x1 - x0));
+                 const bool unscaledY = zoomed || (std::fabs(std::fabs(y1 - y0) - (o.imageH - 2.0f * shrinkT)) < 0.01f);
+-                const float qy0 = unscaledY ? y0 : std::round(y0);
+-                const float qy1 = unscaledY ? y1 : std::round(y1);
++                const float qy0 = unscaledY ? y0 : onGrid(y0);
++                const float qy1 = unscaledY ? y1 : onGrid(y1);
+                 if ((qx1 <= qx0) || (qy1 <= qy0)) {
+                     return;
+                 }

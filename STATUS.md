@@ -6,6 +6,35 @@ stand; this file is for finding out why something is the way it is.
 
 # Log
 
+## Round 64: the fence slides against the ground (background wiggle)
+
+**Report:** with Smooth Camera, 1-1's white fence still wiggles as it settles,
+and maybe other scenery.
+
+**Measured** in 1-1, everything drawn logged each frame while walking back
+and forth. Three grids were in use at once: background layers move by 1/32
+pixel, sprites by the quarter pixel (all their 2D matrix can hold), and the
+fence by whole pixels (`rt64`'s strip-image path, Round 43). Smooth Camera
+put the camera between quarter pixels, so each sprite also rounded at its own
+moment.
+
+**Fix:** the eased camera stands on a quarter pixel
+(`src/game/smooth_camera.cpp`), and strip images drawn at their own size
+(the fence) are placed on the quarter pixel too (`rt64/0029`).
+
+**Checked**, 100 frames of movement with the fence in view, before and
+after: frames where the fence's step differs from the ground's by more than
+0.1 pixel, 86 before, 2 after; largest difference 0.88 before, 0.25 after.
+The 2 are the game's own: the fence is drawn 0.3% larger than the ground
+layer, so it moves a quarter pixel more every 83. The parallax layers keep
+their ratio to within 0.03 pixel. In 1-1 no other image on the strip path
+scrolls. Other levels weren't measured.
+
+**The cost:** at a steady walk (1.125 pixels a frame) the whole picture now
+steps 1.25, 1.00, 1.25... where the ground alone moved evenly before. If that
+shows, the next step is to give sprites the camera's remaining fraction in
+RT64, which needs telling the world's sprites from the HUD's.
+
 ## Round 63: debug builds crash right after Start Game
 
 **Report:** on Windows, an Abort/Retry/Ignore box right after Start Game, no

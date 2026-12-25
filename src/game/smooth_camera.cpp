@@ -71,6 +71,10 @@ namespace {
         return camera;
     }
 
+    float on_sprite_grid(float position) {
+        return std::round(position * 4.0f) / 4.0f;
+    }
+
     void shift_points(uint8_t *rdram, uint32_t camera, const uint32_t *points, size_t count, float dx, float dy) {
         for (size_t i = 0; i < count; i++) {
             f32(rdram, camera + points[i] + 0x0) += dx;
@@ -123,6 +127,14 @@ extern "C" void dinotale_camera_ease(uint8_t *rdram) {
         // The mean of this frame's position and the last: half of this frame's step back.
         shift_x = (state.last_x - x) * 0.5f;
         shift_y = (state.last_y - y) * 0.5f;
+    }
+
+    // On a quarter pixel: sprites can only be placed on one, while the background layers move by 1/32. With the camera
+    // on the same grid both move by exactly the same amount; otherwise each sprite rounds at its own moment and slides
+    // against the ground by up to a quarter pixel as the camera comes to rest.
+    if (enabled) {
+        shift_x = on_sprite_grid(x + shift_x) - x;
+        shift_y = on_sprite_grid(y + shift_y) - y;
     }
 
     // The previous view moves with the shift it was drawn with, so the step between the two views is the eased one.
