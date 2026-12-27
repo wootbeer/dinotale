@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.11
 
 - The background wiggle (issue #16): backgrounds and sprites are drawn at
   full resolution, not on the N64's 320x240 pixels, so the cut-out edges of

@@ -32,6 +32,9 @@ The size now includes the next row and column when filtering is on.
 | hill's edge against its own surface, largest slip (N64 pixels) | 0.96 | 0.14 |
 | flicker of the ground layer, lined up frame by frame (90th percentile) | 13.6 | 0.5 |
 
+**Confirmed on Windows** by the reporter of the 1-1 wiggle: much smoother, and
+message boxes are still fine.
+
 No seams in 1-1, the title, menus, story book or pause box; Expand and Sharp
 filtering look right. Not checked: other levels, D3D12, and the fence in the
 final build (steadier with `All` alone: 13.8 to 2.1).
